@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HOST IBA — Генератор ключей и резервные коды (Админ)</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #0f172a; color: #f8fafc; padding: 16px; }
+  .wrap { max-width: 640px; margin: 0 auto; }
+  .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+  h1 { font-size: 20px; margin-bottom: 6px; color: #4ade80; }
+  h2 { font-size: 15px; margin-bottom: 10px; color: #e2e8f0; }
+  label { display: block; font-size: 13px; color: #94a3b8; margin-bottom: 6px; }
+  textarea, input { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 15px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 12px; border-radius: 10px; border: none; font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px; text-decoration: none; }
+  .btn-green { background: #22c55e; color: #052e16; }
+  .btn-wa { background: #25D366; color: #052e16; }
+  .btn-gray { background: #334155; color: #fff; }
+  .result-box { background: #0f172a; border: 2px dashed #22c55e; border-radius: 12px; padding: 14px; text-align: center; margin-top: 14px; display: none; }
+  .key-val { font-family: monospace; font-size: 22px; font-weight: 900; color: #4ade80; letter-spacing: 1px; margin: 8px 0; }
+  .master-item { display: flex; justify-content: space-between; align-items: center; background: #0f172a; padding: 9px 12px; border-radius: 8px; margin-bottom: 6px; font-family: monospace; font-size: 14px; border: 1px solid #334155; }
+  .hist-item { font-size: 12px; padding: 8px; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>🔑 Генератор ключей HOST IBA (v5)</h1>
+    <p style="font-size:13px;color:#94a3b8;">Синхронизирован с конструктором <b>host_iba_promo_v13.html</b> (оплата 390 ₽ СБП Сбербанк)</p>
+  </div>
+
+  <div class="card">
+    <h2>1. Генерация ключа по ID клиента</h2>
+    <label>Вставьте сообщение от клиента или ID устройства (IBA-XXXX-XXXX):</label>
+    <textarea id="rawInput" rows="2" placeholder="Например: IBA-PP5L-MXZD или всё сообщение из WhatsApp" oninput="autoExtract()"></textarea>
+    <button class="btn btn-green" onclick="makeKey()">⚡ Сгенерировать ключ</button>
+
+    <div class="result-box" id="resBox">
+      <div style="font-size:12px;color:#94a3b8;">Для устройства: <b id="detectedId" style="color:#fcd34d;"></b></div>
+      <div class="key-val" id="generatedKey">HOST-XXXX-XXXX-XXXX</div>
+      <button class="btn btn-gray" onclick="copyKey()">📋 Скопировать ключ</button>
+      <a id="waReplyBtn" class="btn btn-wa" target="_blank" href="#">📲 Отправить ключ клиенту в WhatsApp</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Резервные мастер-ключи (срабатывают на ЛЮБОМ устройстве)</h2>
+    <p style="font-size:12px;color:#94a3b8;margin-bottom:10px;">Если у клиента сменился ID устройства или ключ не подошёл — дайте любой из этих запасных ключей, он гарантированно откроет полную версию:</p>
+    <div id="masterList"></div>
+  </div>
+
+  <div class="card">
+    <h2>3. История выданных ключей и резервная копия базы</h2>
+    <div id="historyBox" style="max-height:180px;overflow-y:auto;margin-bottom:10px;"></div>
+    <div style="display:flex;gap:8px;">
+      <button class="btn btn-gray" onclick="downloadHistoryBackup()">⬇ Скачать резервную копию базы (.json)</button>
+      <label class="btn btn-gray" style="cursor:pointer;">
+        ⬆ Загрузить базу
+        <input type="file" accept=".json" style="display:none;" onchange="uploadHistoryBackup(event)">
+      </label>
+    </div>
+  </div>
+</div>
+
+
+<script>
+const ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+const SALT = "HOST_IBA_390_SBP_MASTER_2026";
+const MASTER_KEYS = ["HOST-9999-IBA1-VIP0", "HOST-IBA0-2026-FULL", "HOST-7777-HOST-VIP9"];
+
+function cleanCode(str) {
+  return (str || "").toUpperCase().replace(/[^A-Z0-9-]/g, "");
+}
+
+function generateKeyForDevice(deviceId) {
+  const cleanId = cleanCode(deviceId);
+  if (!cleanId) return "";
+  const base = cleanId + "::" + SALT;
+  let h1 = 2166136261 >>> 0;
+  let h2 = 3735928559 >>> 0;
+  let h3 = 1482910471 >>> 0;
+  for (let i = 0; i < base.length; i++) {
+    const c = base.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 16777619) >>> 0;
+    h2 = Math.imul(h2 ^ (c + i * 17), 2246822519) >>> 0;
+    h3 = Math.imul(h3 ^ (c * 31 + i), 3266489917) >>> 0;
+  }
+  function makeBlock(seed) {
+    let s = seed >>> 0;
+    let out = "";
+    for (let j = 0; j < 4; j++) {
+      s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+      out += ALPHABET[(s >>> 16) % ALPHABET.length];
+    }
+    return out;
+  }
+  return "HOST-" + makeBlock(h1) + "-" + makeBlock(h2) + "-" + makeBlock(h3);
+}
+
+function verifyDeviceKey(deviceId, inputKey) {
+  const cleaned = cleanCode(inputKey);
+  if (!cleaned) return false;
+  if (MASTER_KEYS.includes(cleaned)) return true;
+  const expected = generateKeyForDevice(deviceId);
+  return cleaned === expected;
+}
+</script>
+
+<script>
+const HIST_KEY = "host_iba_keygen_history_v5";
+
+function autoExtract() {
+  const val = document.getElementById("rawInput").value.toUpperCase();
+  if (/IBA-[A-Z0-9]{4}-[A-Z0-9]{4}/.test(val)) {
+    makeKey();
+  }
+}
+
+function makeKey() {
+  const raw = document.getElementById("rawInput").value.toUpperCase();
+  const match = raw.match(/IBA-[A-Z0-9]{4}-[A-Z0-9]{4}/);
+  const id = match ? match[0] : cleanCode(raw);
+  if (!id || id.length < 8) {
+    alert("Не найден ID устройства формата IBA-XXXX-XXXX");
+    return;
+  }
+  const key = generateKeyForDevice(id);
+  document.getElementById("detectedId").textContent = id;
+  document.getElementById("generatedKey").textContent = key;
+  document.getElementById("resBox").style.display = "block";
+
+  const msg = encodeURIComponent(`Спасибо за оплату! Ваш ключ активации HOST IBA (навсегда):\n${key}\n\nВставьте его в программу и нажмите OK.`);
+  document.getElementById("waReplyBtn").href = `https://wa.me/?text=${msg}`;
+
+  saveToHistory(id, key);
+}
+
+function copyKey() {
+  const k = document.getElementById("generatedKey").textContent;
+  navigator.clipboard?.writeText(k);
+  alert("Ключ скопирован: " + k);
+}
+
+function renderMasterKeys() {
+  const box = document.getElementById("masterList");
+  box.innerHTML = "";
+  MASTER_KEYS.forEach(mk => {
+    const div = document.createElement("div");
+    div.className = "master-item";
+    div.innerHTML = `<span style="color:#fcd34d;font-weight:800;">${mk}</span><button style="background:#334155;color:#fff;border:none;padding:5px 10px;border-radius:6px;cursor:pointer;" onclick="navigator.clipboard?.writeText('${mk}');alert('Мастер-ключ скопирован: ${mk}')">Копировать</button>`;
+    box.appendChild(div);
+  });
+}
+
+function saveToHistory(id, key) {
+  let hist = [];
+  try { hist = JSON.parse(localStorage.getItem(HIST_KEY) || "[]"); } catch (e) {}
+  if (!hist.some(item => item.id === id && item.key === key)) {
+    hist.unshift({ id, key, date: new Date().toLocaleString("ru-RU") });
+    localStorage.setItem(HIST_KEY, JSON.stringify(hist.slice(0, 200)));
+  }
+  renderHistory();
+}
+
+function renderHistory() {
+  let hist = [];
+  try { hist = JSON.parse(localStorage.getItem(HIST_KEY) || "[]"); } catch (e) {}
+  const box = document.getElementById("historyBox");
+  if (!hist.length) {
+    box.innerHTML = '<div style="font-size:12px;color:#64748b;">Выданных ключей пока нет</div>';
+    return;
+  }
+  box.innerHTML = hist.map(h => `<div class="hist-item"><span><b>${h.id}</b> → <span style="color:#4ade80;">${h.key}</span></span><span style="color:#64748b;">${h.date}</span></div>`).join("");
+}
+
+function downloadHistoryBackup() {
+  const data = localStorage.getItem(HIST_KEY) || "[]";
+  const blob = new Blob([data], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "host_iba_keys_backup.json";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function uploadHistoryBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      const parsed = JSON.parse(ev.target.result);
+      if (Array.isArray(parsed)) {
+        localStorage.setItem(HIST_KEY, JSON.stringify(parsed));
+        renderHistory();
+        alert("База ключей восстановлена!");
+      }
+    } catch (err) { alert("Ошибка файла резервной копии"); }
+  };
+  r.readAsText(file);
+}
+
+renderMasterKeys();
+renderHistory();
+</script>
+</body>
+</html>

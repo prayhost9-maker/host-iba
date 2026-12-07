@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>HOST IBA — Конструктор промо-видео 9:16 для WhatsApp</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #22c55e;
+    --accent-hover: #16a34a;
+    --danger: #ef4444;
+    --gold: #f59e0b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); padding: 14px; line-height: 1.45; }
+  .container { max-width: 980px; margin: 0 auto; }
+  header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }
+  .brand { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; display: flex; align-items: center; gap: 8px; }
+  .badge-demo { background: var(--danger); color: #fff; font-size: 11px; padding: 3px 8px; border-radius: 99px; font-weight: 700; }
+  .badge-pro { background: var(--accent); color: #052e16; font-size: 11px; padding: 3px 8px; border-radius: 99px; font-weight: 800; }
+  .grid { display: grid; grid-template-columns: 320px 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 780px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  .card h2 { font-size: 15px; margin-bottom: 10px; color: #e2e8f0; display: flex; align-items: center; justify-content: space-between; }
+  .preview-wrap { display: flex; flex-direction: column; align-items: center; }
+  canvas { width: 270px; height: 480px; border-radius: 16px; border: 2px solid var(--border); background: #000; display: block; }
+  .slide-pills { display: flex; gap: 6px; margin-top: 10px; }
+  .slide-pills button { width: 36px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: #fff; font-weight: 700; cursor: pointer; }
+  .slide-pills button.active { background: var(--accent); color: #052e16; border-color: var(--accent); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 11px 14px; border-radius: 10px; border: none; font-size: 14px; font-weight: 700; cursor: pointer; transition: 0.15s; text-decoration: none; }
+  .btn-primary { background: var(--accent); color: #052e16; }
+  .btn-primary:hover { background: var(--accent-hover); }
+  .btn-secondary { background: #334155; color: #fff; }
+  .btn-wa { background: #25D366; color: #052e16; }
+  .btn-blue { background: #3b82f6; color: #fff; }
+  .btn-sm { padding: 7px 10px; font-size: 12px; width: auto; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; margin-top: 8px; }
+  input[type="text"], select, textarea { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: #fff; font-size: 14px; }
+  .templates { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 6px; }
+  .tpl-btn { padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: #0f172a; color: #e2e8f0; font-size: 12px; font-weight: 600; cursor: pointer; text-align: center; }
+  .tpl-btn.active { border-color: var(--accent); background: rgba(34,197,94,0.15); color: #86efac; }
+  .themes { display: flex; gap: 8px; margin-top: 6px; }
+  .theme-dot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+  .theme-dot.active { border-color: #fff; transform: scale(1.12); }
+  .slide-editor { border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 10px; background: rgba(15,23,42,0.5); }
+  .photo-mode { display: flex; gap: 6px; margin-top: 6px; }
+  .mode-btn { flex: 1; padding: 6px; font-size: 12px; border-radius: 7px; border: 1px solid var(--border); background: #0f172a; color: var(--muted); cursor: pointer; font-weight: 600; }
+  .mode-btn.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+  .activation-box { border: 1px solid var(--gold); background: rgba(245, 158, 11, 0.08); }
+  .device-id-bar { display: flex; align-items: center; justify-content: space-between; background: #0f172a; border: 1px dashed var(--gold); padding: 8px 12px; border-radius: 8px; margin: 8px 0; font-family: monospace; font-size: 15px; font-weight: 800; color: #fcd34d; }
+  .progress-box { display: none; margin-top: 10px; background: #0f172a; padding: 10px; border-radius: 8px; border: 1px solid var(--border); }
+  .progress-bar { width: 100%; height: 10px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+  .progress-fill { height: 100%; width: 0%; background: var(--accent); transition: width 0.1s linear; }
+  .msg-ok { color: #4ade80; font-size: 13px; margin-top: 6px; font-weight: 600; }
+  .msg-err { color: #f87171; font-size: 13px; margin-top: 6px; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <div class="brand">
+      🎬 HOST IBA <span style="font-weight:400;color:var(--muted);font-size:14px;">9:16 WhatsApp</span>
+      <span id="statusBadge" class="badge-demo">ДЕМО (водяной знак)</span>
+    </div>
+    <button class="btn btn-secondary btn-sm" onclick="exportBackup()">💾 Резервная копия (проект + ключ)</button>
+  </header>
+
+  <div class="grid">
+    <div>
+      <div class="card preview-wrap">
+        <canvas id="previewCanvas" width="540" height="960"></canvas>
+        <div class="slide-pills" id="slidePills"></div>
+        <div class="row" style="width:100%;margin-top:10px;">
+          <button class="btn btn-secondary" id="playBtn" onclick="togglePlay()">▶ Предпросмотр (16с)</button>
+        </div>
+        <div style="width:100%;margin-top:8px;">
+          <button class="btn btn-primary" id="recordBtn" onclick="startRecording()">🎬 Создать видео 16с (в Галерею)</button>
+        </div>
+        <div class="progress-box" id="progressBox" style="width:100%;">
+          <div style="display:flex;justify-content:space-between;font-size:12px;">
+            <span id="progressLabel">Запись ролика...</span>
+            <span id="progressSec">0 / 16 сек</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+        <div id="downloadActions" style="display:none;width:100%;margin-top:10px;gap:8px;flex-direction:column;">
+          <button class="btn btn-blue" onclick="shareToGallery()">📲 Сохранить прямо в Галерею</button>
+          <button class="btn btn-secondary" onclick="downloadDirect()">⬇ Скачать файл видео</button>
+          <div id="videoInfo" style="font-size:12px;color:var(--muted);text-align:center;"></div>
+        </div>
+      </div>
+
+      <div class="card activation-box" id="activationCard">
+        <h2>🔑 Активация полной версии</h2>
+        <p style="font-size:13px;color:#fde68a;font-weight:600;">💳 Оплата 390 ₽ по СБП (Сбербанк) — ключ навсегда (убирает водяной знак HOST IBA)</p>
+        <label>Ваш ID устройства:</label>
+        <div class="device-id-bar">
+          <span id="deviceIdText">IBA-XXXX-XXXX</span>
+          <button class="btn btn-secondary btn-sm" onclick="copyDeviceId()">Копировать</button>
+        </div>
+        <a id="waOrderLink" class="btn btn-wa" target="_blank" href="#">📲 Заказать ключ за 390 ₽ (СБП Сбербанк)</a>
+        <label>Вставьте полученный ключ (можно всё сообщение):</label>
+        <div class="row" style="flex-wrap:nowrap;">
+          <input type="text" id="keyInput" placeholder="HOST-XXXX-XXXX-XXXX">
+          <button class="btn btn-primary btn-sm" onclick="activateKey()">OK</button>
+        </div>
+        <div id="keyMsg"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h2>1. Шаблон бизнеса и цветовая тема</h2>
+        <div class="templates" id="templateList"></div>
+        <label>Цветовая тема ролика:</label>
+        <div class="themes" id="themeList"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. Ваши контакты в видео (номер клиента)</h2>
+        <div class="row">
+          <div style="flex:1;min-width:180px;">
+            <label>Ваш номер телефона / WhatsApp:</label>
+            <input type="text" id="clientPhone" placeholder="+7 (999) 000-00-00" oninput="saveState()">
+          </div>
+          <div style="flex:1;min-width:180px;">
+            <label>Подпись над номером:</label>
+            <input type="text" id="clientCta" placeholder="Заказ и вопросы в WhatsApp:" oninput="saveState()">
+          </div>
+        </div>
+        <label>Где показывать контакты:</label>
+        <select id="phoneMode" onchange="saveState()">
+          <option value="all">На всех 5 слайдах + крупно в финале</option>
+          <option value="last">Только на финальном 5-м слайде</option>
+        </select>
+      </div>
+
+      <div class="card">
+        <h2>3. Фоновая музыка (MP3, необязательно)</h2>
+        <input type="file" id="audioInput" accept="audio/*" onchange="handleAudioUpload(event)">
+        <div id="audioStatus" style="font-size:12px;color:var(--muted);margin-top:4px;">Музыка не выбрана (можно создать без звука или со своим MP3)</div>
+      </div>
+
+      <div class="card">
+        <h2>4. Настройка 5 слайдов и фото</h2>
+        <div id="slidesContainer"></div>
+      </div>
+
+      <div class="card">
+        <h2>5. Резервное копирование и восстановление</h2>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:8px;">Сохраните резервный файл, чтобы при очистке браузера или переносе на другой телефон восстановить все тексты, настройки и активацию.</p>
+        <div class="row">
+          <button class="btn btn-secondary btn-sm" onclick="exportBackup()">⬇ Скачать резервную копию (.json)</button>
+          <label class="btn btn-secondary btn-sm" style="margin:0;cursor:pointer;">
+            ⬆ Восстановить из файла
+            <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)">
+          </label>
+        </div>
+        <div id="backupMsg"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<script>
+const ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+const SALT = "HOST_IBA_390_SBP_MASTER_2026";
+const MASTER_KEYS = ["HOST-9999-IBA1-VIP0", "HOST-IBA0-2026-FULL", "HOST-7777-HOST-VIP9"];
+
+function cleanCode(str) {
+  return (str || "").toUpperCase().replace(/[^A-Z0-9-]/g, "");
+}
+
+function generateKeyForDevice(deviceId) {
+  const cleanId = cleanCode(deviceId);
+  if (!cleanId) return "";
+  const base = cleanId + "::" + SALT;
+  let h1 = 2166136261 >>> 0;
+  let h2 = 3735928559 >>> 0;
+  let h3 = 1482910471 >>> 0;
+  for (let i = 0; i < base.length; i++) {
+    const c = base.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 16777619) >>> 0;
+    h2 = Math.imul(h2 ^ (c + i * 17), 2246822519) >>> 0;
+    h3 = Math.imul(h3 ^ (c * 31 + i), 3266489917) >>> 0;
+  }
+  function makeBlock(seed) {
+    let s = seed >>> 0;
+    let out = "";
+    for (let j = 0; j < 4; j++) {
+      s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+      out += ALPHABET[(s >>> 16) % ALPHABET.length];
+    }
+    return out;
+  }
+  return "HOST-" + makeBlock(h1) + "-" + makeBlock(h2) + "-" + makeBlock(h3);
+}
+
+function verifyDeviceKey(deviceId, inputKey) {
+  const cleaned = cleanCode(inputKey);
+  if (!cleaned) return false;
+  if (MASTER_KEYS.includes(cleaned)) return true;
+  const expected = generateKeyForDevice(deviceId);
+  return cleaned === expected;
+}
+</script>
+
+<script>
+const TEMPLATES = {
+  shop: {
+    name: "🛍 Магазин / Товары",
+    slides: [
+      { title: "БОЛЬШОЕ ПОСТУПЛЕНИЕ!", sub: "Свежая коллекция уже в наличии" },
+      { title: "СКИДКИ ДО -30%", sub: "Только для подписчиков WhatsApp" },
+      { title: "ВЫСОКОЕ КАЧЕСТВО", sub: "Проверенные бренды и гарантия" },
+      { title: "БЫСТРАЯ ДОСТАВКА", sub: "Отправка в день заказа по городу" },
+      { title: "УСПЕЙТЕ ЗАКАЗАТЬ!", sub: "Напишите нам прямо сейчас" }
+    ]
+  },
+  meat: {
+    name: "🥩 Мясо / Ферма",
+    slides: [
+      { title: "СВЕЖЕЕ ФЕРМЕРСКОЕ МЯСО", sub: "Утренний привоз • 100% натуральное" },
+      { title: "МРАМОРНАЯ ГОВЯДИНА", sub: "Идеально для стейков, плова и шашлыка" },
+      { title: "ДОМАШНЯЯ ПТИЦА И ФАРШ", sub: "Без воды, химии и заморозки" },
+      { title: "ПРИВЕЗЁМ ДО ДВЕРИ", sub: "Бесплатная доставка от 2500 ₽" },
+      { title: "ОФОРМИТЕ ЗАКАЗ В WHATSAPP", sub: "Соберём лучший кусок для вас!" }
+    ]
+  },
+  cafe: {
+    name: "🍔 Кафе / Доставка",
+    slides: [
+      { title: "ГОРЯЧИЙ ОБЕД ЗА 30 МИНУТ", sub: "Готовим сразу после вашего заказа" },
+      { title: "СОЧНЫЕ БУРГЕРЫ И ПИЦЦА", sub: "Свежие ингредиенты и фирменный соус" },
+      { title: "КОМБО ВЫГОДНЕЕ НА 25%", sub: "Для компании, семьи и офиса" },
+      { title: "ПОДАРОК К ПЕРВОМУ ЗАКАЗУ", sub: "Назовите промокод WHATSAPP" },
+      { title: "ЖДЁМ ВАШ ЗАКАЗ!", sub: "Пишите или звоните по номеру ниже" }
+    ]
+  },
+  beauty: {
+    name: "💅 Бьюти / Салон",
+    slides: [
+      { title: "ВРЕМЯ ПОРАДОВАТЬ СЕБЯ", sub: "Открыта запись на эту неделю" },
+      { title: "МАНИКЮР • РЕСНИЦЫ • УХОД", sub: "Стерильно, аккуратно и с любовью" },
+      { title: "СКИДКА 15% НА ПЕРВЫЙ ВИЗИТ", sub: "Знакомство с мастером по спеццене" },
+      { title: "УДОБНОЕ РАСПОЛОЖЕНИЕ", sub: "Уютная студия, чай и кофе для гостей" },
+      { title: "ЗАПИСЬ В ОДИН КЛИК", sub: "Напишите в WhatsApp, подберём окно" }
+    ]
+  },
+  auto: {
+    name: "🚗 Авто / Детейлинг",
+    slides: [
+      { title: "ИДЕАЛЬНЫЙ ВИД ВАШЕГО АВТО", sub: "Профессиональный уход и защита" },
+      { title: "ХИМЧИСТКА И ПОЛИРОВКА", sub: "Уберём царапины, пятна и запахи" },
+      { title: "КЕРАМИКА И АНТИДОЖДЬ", sub: "Блеск кузова и защита от реагентов" },
+      { title: "ГАРАНТИЯ НА ВСЕ РАБОТЫ", sub: "Бережная химия премиум-класса" },
+      { title: "РАСЧЁТ СТОИМОСТИ ПО ФОТО", sub: "Отправьте фото авто нам в WhatsApp" }
+    ]
+  }
+};
+
+const THEMES = [
+  { id: "emerald", name: "Изумруд", bg1: "#064e3b", bg2: "#022c22", accent: "#22c55e" },
+  { id: "crimson", name: "Рубин", bg1: "#7f1d1d", bg2: "#2a0a0a", accent: "#f87171" },
+  { id: "royal", name: "Сапфир", bg1: "#1e3a8a", bg2: "#0f172a", accent: "#60a5fa" },
+  { id: "gold", name: "Золото", bg1: "#78350f", bg2: "#1c1917", accent: "#fbbf24" },
+  { id: "violet", name: "Ультра", bg1: "#4c1d95", bg2: "#1e1b4b", accent: "#c084fc" }
+];
+
+const STORAGE_KEY = "host_iba_state_v13";
+const DEVICE_STORAGE_KEY = "host_iba_device_id_permanent";
+const ACTIVATED_STORAGE_KEY = "host_iba_activated_permanent";
+
+let state = {
+  template: "shop",
+  theme: "emerald",
+  phone: "+7 (964) 544-44-85",
+  cta: "Заказ и вопросы в WhatsApp:",
+  phoneMode: "all",
+  slides: JSON.parse(JSON.stringify(TEMPLATES.shop.slides)).map(s => ({ ...s, mode: "full" }))
+};
+
+let slideImages = [null, null, null, null, null];
+let currentSlide = 0;
+let isPlaying = false;
+let playStartTime = 0;
+let animFrameId = null;
+let audioObj = null;
+let audioUrl = null;
+let recordedBlob = null;
+let recordedExt = "mp4";
+
+function getOrCreateDeviceId() {
+  let id = localStorage.getItem(DEVICE_STORAGE_KEY);
+  if (!id || !/^IBA-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(id)) {
+    const rnd = () => {
+      let s = "";
+      for (let i = 0; i < 4; i++) s += ALPHABET[Math.floor(Math.random() * ALPHABET.length)];
+      return s;
+    };
+    id = "IBA-" + rnd() + "-" + rnd();
+    localStorage.setItem(DEVICE_STORAGE_KEY, id);
+  }
+  return id;
+}
+
+const DEVICE_ID = getOrCreateDeviceId();
+
+function isActivated() {
+  const savedKey = localStorage.getItem(ACTIVATED_STORAGE_KEY);
+  return verifyDeviceKey(DEVICE_ID, savedKey);
+}
+
+function updateActivationUI() {
+  document.getElementById("deviceIdText").textContent = DEVICE_ID;
+  const waText = encodeURIComponent(`Здравствуйте! Хочу купить ключ HOST IBA за 390 ₽ (оплата по СБП Сбербанк). Мой ID устройства: ${DEVICE_ID}`);
+  document.getElementById("waOrderLink").href = `https://wa.me/79645444485?text=${waText}`;
+
+  const badge = document.getElementById("statusBadge");
+  const card = document.getElementById("activationCard");
+  if (isActivated()) {
+    badge.className = "badge-pro";
+    badge.textContent = "PRO АКТИВИРОВАНО";
+    card.style.display = "none";
+  } else {
+    badge.className = "badge-demo";
+    badge.textContent = "ДЕМО (водяной знак)";
+    card.style.display = "block";
+  }
+  drawFrame(currentSlide, 0.5);
+}
+
+function copyDeviceId() {
+  navigator.clipboard?.writeText(DEVICE_ID);
+  const msg = document.getElementById("keyMsg");
+  msg.className = "msg-ok";
+  msg.textContent = "ID устройства скопирован: " + DEVICE_ID;
+}
+
+function activateKey() {
+  const raw = document.getElementById("keyInput").value.toUpperCase();
+  const match = raw.match(/HOST-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}/);
+  const candidate = match ? match[0] : cleanCode(raw);
+  const msg = document.getElementById("keyMsg");
+
+  if (verifyDeviceKey(DEVICE_ID, candidate)) {
+    localStorage.setItem(ACTIVATED_STORAGE_KEY, candidate);
+    msg.className = "msg-ok";
+    msg.textContent = "✅ Ключ принят! Водяной знак отключён навсегда.";
+    updateActivationUI();
+  } else {
+    msg.className = "msg-err";
+    msg.textContent = `❌ Ключ не подходит для ID ${DEVICE_ID}. Проверьте правильность ID или вставьте резервный мастер-ключ.`;
+  }
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      state = { ...state, ...parsed };
+    }
+  } catch (e) {}
+  document.getElementById("clientPhone").value = state.phone || "";
+  document.getElementById("clientCta").value = state.cta || "";
+  document.getElementById("phoneMode").value = state.phoneMode || "all";
+}
+
+function saveState() {
+  state.phone = document.getElementById("clientPhone").value;
+  state.cta = document.getElementById("clientCta").value;
+  state.phoneMode = document.getElementById("phoneMode").value;
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  if (!isPlaying) drawFrame(currentSlide, 0.5);
+}
+
+function renderControls() {
+  const tplBox = document.getElementById("templateList");
+  tplBox.innerHTML = "";
+  Object.keys(TEMPLATES).forEach(k => {
+    const btn = document.createElement("button");
+    btn.className = "tpl-btn" + (state.template === k ? " active" : "");
+    btn.textContent = TEMPLATES[k].name;
+    btn.onclick = () => {
+      state.template = k;
+      state.slides = TEMPLATES[k].slides.map((s, idx) => ({
+        title: s.title,
+        sub: s.sub,
+        mode: state.slides[idx]?.mode || "full"
+      }));
+      saveState();
+      renderControls();
+      drawFrame(currentSlide, 0.5);
+    };
+    tplBox.appendChild(btn);
+  });
+
+  const thBox = document.getElementById("themeList");
+  thBox.innerHTML = "";
+  THEMES.forEach(t => {
+    const dot = document.createElement("div");
+    dot.className = "theme-dot" + (state.theme === t.id ? " active" : "");
+    dot.style.background = `linear-gradient(135deg, ${t.bg1}, ${t.accent})`;
+    dot.title = t.name;
+    dot.onclick = () => {
+      state.theme = t.id;
+      saveState();
+      renderControls();
+      drawFrame(currentSlide, 0.5);
+    };
+    thBox.appendChild(dot);
+  });
+
+  const pills = document.getElementById("slidePills");
+  pills.innerHTML = "";
+  for (let i = 0; i < 5; i++) {
+    const p = document.createElement("button");
+    p.textContent = i + 1;
+    p.className = currentSlide === i ? "active" : "";
+    p.onclick = () => {
+      stopPlay();
+      currentSlide = i;
+      renderControls();
+      drawFrame(currentSlide, 0.5);
+    };
+    pills.appendChild(p);
+  }
+
+  const sc = document.getElementById("slidesContainer");
+  sc.innerHTML = "";
+  state.slides.forEach((s, idx) => {
+    const div = document.createElement("div");
+    div.className = "slide-editor";
+    div.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+        <strong style="font-size:13px;">Слайд #${idx + 1}</strong>
+        <label class="btn btn-secondary btn-sm" style="margin:0;cursor:pointer;">
+          📷 Загрузить фото
+          <input type="file" accept="image/*" style="display:none;" onchange="handlePhotoUpload(event, ${idx})">
+        </label>
+      </div>
+      <input type="text" value="${s.title.replace(/"/g, '&quot;')}" placeholder="Заголовок слайда" oninput="updateSlideText(${idx}, 'title', this.value)" style="margin-bottom:6px;">
+      <input type="text" value="${s.sub.replace(/"/g, '&quot;')}" placeholder="Подзаголовок" oninput="updateSlideText(${idx}, 'sub', this.value)">
+      <div class="photo-mode">
+        <button class="mode-btn ${s.mode === 'full' ? 'active' : ''}" onclick="setPhotoMode(${idx}, 'full')">⛶ Во весь экран</button>
+        <button class="mode-btn ${s.mode === 'center' ? 'active' : ''}" onclick="setPhotoMode(${idx}, 'center')">▣ По центру</button>
+      </div>
+    `;
+    sc.appendChild(div);
+  });
+}
+
+function updateSlideText(idx, field, val) {
+  state.slides[idx][field] = val;
+  saveState();
+}
+
+function setPhotoMode(idx, mode) {
+  state.slides[idx].mode = mode;
+  saveState();
+  renderControls();
+  drawFrame(idx, 0.5);
+}
+
+function handlePhotoUpload(e, idx) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      slideImages[idx] = img;
+      currentSlide = idx;
+      renderControls();
+      drawFrame(idx, 0.5);
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function handleAudioUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  if (audioUrl) URL.revokeObjectURL(audioUrl);
+  audioUrl = URL.createObjectURL(file);
+  audioObj = new Audio(audioUrl);
+  audioObj.loop = true;
+  document.getElementById("audioStatus").textContent = "✅ Загружено: " + file.name;
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = (text || "").split(" ");
+  let line = "";
+  let lines = [];
+  for (let n = 0; n < words.length; n++) {
+    const testLine = line + words[n] + " ";
+    if (ctx.measureText(testLine).width > maxWidth && n > 0) {
+      lines.push(line.trim());
+      line = words[n] + " ";
+    } else {
+      line = testLine;
+    }
+  }
+  lines.push(line.trim());
+  lines.forEach((l, i) => ctx.fillText(l, x, y + i * lineHeight));
+  return lines.length;
+}
+
+function drawFrame(slideIdx, progressInSlide) {
+  const canvas = document.getElementById("previewCanvas");
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width;
+  const H = canvas.height;
+  const theme = THEMES.find(t => t.id === state.theme) || THEMES[0];
+  const slide = state.slides[slideIdx] || state.slides[0];
+  const img = slideImages[slideIdx];
+
+  const grad = ctx.createLinearGradient(0, 0, W, H);
+  grad.addColorStop(0, theme.bg1);
+  grad.addColorStop(1, theme.bg2);
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  if (img) {
+    if (slide.mode === "center") {
+      const boxW = W - 64;
+      const boxH = 420;
+      const boxX = 32;
+      const boxY = 115;
+      ctx.save();
+      ctx.fillStyle = "rgba(0,0,0,0.35)";
+      ctx.beginPath();
+      ctx.roundRect(boxX, boxY, boxW, boxH, 24);
+      ctx.fill();
+      ctx.clip();
+      const scale = Math.min(boxW / img.width, boxH / img.height);
+      const dw = img.width * scale;
+      const dh = img.height * scale;
+      ctx.drawImage(img, boxX + (boxW - dw) / 2, boxY + (boxH - dh) / 2, dw, dh);
+      ctx.restore();
+      ctx.strokeStyle = theme.accent;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.roundRect(boxX, boxY, boxW, boxH, 24);
+      ctx.stroke();
+    } else {
+      const zoom = 1 + progressInSlide * 0.08;
+      const scale = Math.max(W / img.width, H / img.height) * zoom;
+      const dw = img.width * scale;
+      const dh = img.height * scale;
+      ctx.drawImage(img, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      const shade = ctx.createLinearGradient(0, H * 0.35, 0, H);
+      shade.addColorStop(0, "rgba(0,0,0,0.15)");
+      shade.addColorStop(0.65, "rgba(0,0,0,0.72)");
+      shade.addColorStop(1, "rgba(0,0,0,0.92)");
+      ctx.fillStyle = shade;
+      ctx.fillRect(0, 0, W, H);
+    }
+  } else {
+    ctx.fillStyle = "rgba(255,255,255,0.06)";
+    ctx.beginPath();
+    ctx.arc(W * 0.8, H * 0.22, 140, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Top progress bars (WhatsApp Status style)
+  const barGap = 8;
+  const barW = (W - 40 - barGap * 4) / 5;
+  for (let i = 0; i < 5; i++) {
+    const bx = 20 + i * (barW + barGap);
+    ctx.fillStyle = "rgba(255,255,255,0.28)";
+    ctx.fillRect(bx, 24, barW, 6);
+    ctx.fillStyle = "#ffffff";
+    if (i < slideIdx) ctx.fillRect(bx, 24, barW, 6);
+    else if (i === slideIdx) ctx.fillRect(bx, 24, barW * Math.min(1, Math.max(0.15, progressInSlide)), 6);
+  }
+
+  // Text block
+  const textY = slide.mode === "center" && img ? 595 : 560;
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 38px sans-serif";
+  const titleLines = wrapText(ctx, slide.title.toUpperCase(), W / 2, textY, W - 60, 46);
+
+  ctx.fillStyle = "#e2e8f0";
+  ctx.font = "500 24px sans-serif";
+  wrapText(ctx, slide.sub, W / 2, textY + titleLines * 46 + 14, W - 70, 32);
+
+  // Contact footer
+  const showPhone = state.phone && (state.phoneMode === "all" || slideIdx === 4);
+  if (showPhone) {
+    const isFinal = slideIdx === 4;
+    const boxH = isFinal ? 124 : 92;
+    const boxY = H - boxH - 28;
+    ctx.fillStyle = isFinal ? theme.accent : "rgba(15, 23, 42, 0.85)";
+    ctx.beginPath();
+    ctx.roundRect(28, boxY, W - 56, boxH, 18);
+    ctx.fill();
+
+    ctx.fillStyle = isFinal ? "#052e16" : "#cbd5e1";
+    ctx.font = "700 18px sans-serif";
+    ctx.fillText(state.cta || "WhatsApp:", W / 2, boxY + (isFinal ? 40 : 34));
+
+    ctx.fillStyle = isFinal ? "#052e16" : "#ffffff";
+    ctx.font = isFinal ? "900 34px sans-serif" : "800 28px sans-serif";
+    ctx.fillText(state.phone, W / 2, boxY + (isFinal ? 88 : 70));
+  }
+
+  // Watermark if NOT activated
+  if (!isActivated()) {
+    ctx.save();
+    ctx.translate(W / 2, H / 2);
+    ctx.rotate(-Math.PI / 6);
+    ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
+    ctx.font = "900 44px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("HOST IBA — ДЕМО", 0, -40);
+    ctx.fillText("HOST IBA — ДЕМО", 0, 80);
+    ctx.restore();
+
+    ctx.fillStyle = "rgba(239, 68, 68, 0.92)";
+    ctx.beginPath();
+    ctx.roundRect(20, 44, 175, 32, 8);
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.font = "800 15px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("HOST IBA DEMO", 107, 65);
+  }
+}
+
+function togglePlay() {
+  if (isPlaying) {
+    stopPlay();
+    return;
+  }
+  isPlaying = true;
+  document.getElementById("playBtn").textContent = "⏹ Остановить";
+  playStartTime = performance.now();
+  if (audioObj) {
+    audioObj.currentTime = 0;
+    audioObj.play().catch(() => {});
+  }
+  const loop = (now) => {
+    if (!isPlaying) return;
+    const elapsed = (now - playStartTime) / 1000;
+    if (elapsed >= 16) {
+      stopPlay();
+      return;
+    }
+    const sIdx = Math.min(4, Math.floor(elapsed / 3.2));
+    const sProg = (elapsed % 3.2) / 3.2;
+    if (sIdx !== currentSlide) {
+      currentSlide = sIdx;
+      renderControls();
+    }
+    drawFrame(sIdx, sProg);
+    animFrameId = requestAnimationFrame(loop);
+  };
+  animFrameId = requestAnimationFrame(loop);
+}
+
+function stopPlay() {
+  isPlaying = false;
+  if (animFrameId) cancelAnimationFrame(animFrameId);
+  if (audioObj) audioObj.pause();
+  document.getElementById("playBtn").textContent = "▶ Предпросмотр (16с)";
+  drawFrame(currentSlide, 0.5);
+}
+
+function startRecording() {
+  stopPlay();
+  const canvas = document.getElementById("previewCanvas");
+  const stream = canvas.captureStream(25);
+
+  let mime = "";
+  const candidates = ["video/mp4;codecs=avc1", "video/mp4", "video/webm;codecs=vp9", "video/webm"];
+  for (const c of candidates) {
+    if (window.MediaRecorder && MediaRecorder.isTypeSupported(c)) {
+      mime = c;
+      break;
+    }
+  }
+  recordedExt = mime.includes("mp4") ? "mp4" : "webm";
+
+  let recorder;
+  try {
+    recorder = mime ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2500000 }) : new MediaRecorder(stream);
+  } catch (e) {
+    alert("Ваш браузер не поддерживает запись видео. Откройте файл в Google Chrome или Safari.");
+    return;
+  }
+
+  const chunks = [];
+  recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+  recorder.onstop = () => {
+    recordedBlob = new Blob(chunks, { type: mime || "video/mp4" });
+    const mb = (recordedBlob.size / (1024 * 1024)).toFixed(2);
+    document.getElementById("progressBox").style.display = "none";
+    document.getElementById("downloadActions").style.display = "flex";
+    document.getElementById("videoInfo").textContent = `Готово! Формат: .${recordedExt.toUpperCase()} • Размер: ${mb} МБ`;
+    downloadDirect();
+  };
+
+  document.getElementById("progressBox").style.display = "block";
+  document.getElementById("downloadActions").style.display = "none";
+  recorder.start(250);
+
+  const start = performance.now();
+  const recTick = (now) => {
+    const elapsed = (now - start) / 1000;
+    const pct = Math.min(100, (elapsed / 16) * 100);
+    document.getElementById("progressFill").style.width = pct + "%";
+    document.getElementById("progressSec").textContent = `${Math.min(16, elapsed).toFixed(1)} / 16 сек`;
+
+    if (elapsed >= 16) {
+      recorder.stop();
+      return;
+    }
+    const sIdx = Math.min(4, Math.floor(elapsed / 3.2));
+    const sProg = (elapsed % 3.2) / 3.2;
+    drawFrame(sIdx, sProg);
+    requestAnimationFrame(recTick);
+  };
+  requestAnimationFrame(recTick);
+}
+
+function downloadDirect() {
+  if (!recordedBlob) return;
+  const url = URL.createObjectURL(recordedBlob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `host_iba_whatsapp_16s.${recordedExt}`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+async function shareToGallery() {
+  if (!recordedBlob) return;
+  const file = new File([recordedBlob], `host_iba_whatsapp_16s.${recordedExt}`, { type: recordedBlob.type });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try {
+      await navigator.share({
+        files: [file],
+        title: "Промо-видео HOST IBA",
+        text: "Сохраните видео в Галерею или отправьте в WhatsApp"
+      });
+      return;
+    } catch (e) {}
+  }
+  downloadDirect();
+}
+
+function exportBackup() {
+  const backupData = {
+    app: "HOST_IBA_BACKUP",
+    date: new Date().toISOString(),
+    deviceId: DEVICE_ID,
+    activatedKey: localStorage.getItem(ACTIVATED_STORAGE_KEY) || "",
+    state: state
+  };
+  const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `host_iba_backup_${DEVICE_ID}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  const msg = document.getElementById("backupMsg");
+  msg.className = "msg-ok";
+  msg.textContent = "✅ Резервная копия сохранена в папку «Загрузки».";
+}
+
+function importBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const msg = document.getElementById("backupMsg");
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (data.app !== "HOST_IBA_BACKUP") throw new Error("Неверный файл");
+      if (data.deviceId) localStorage.setItem(DEVICE_STORAGE_KEY, data.deviceId);
+      if (data.activatedKey) localStorage.setItem(ACTIVATED_STORAGE_KEY, data.activatedKey);
+      if (data.state) localStorage.setItem(STORAGE_KEY, JSON.stringify(data.state));
+      msg.className = "msg-ok";
+      msg.textContent = "✅ Резервная копия восстановлена! Перезагрузка...";
+      setTimeout(() => location.reload(), 800);
+    } catch (err) {
+      msg.className = "msg-err";
+      msg.textContent = "❌ Ошибка чтения файла резервной копии.";
+    }
+  };
+  reader.readAsText(file);
+}
+
+loadState();
+renderControls();
+updateActivationUI();
+</script>
+</body>
+</html>
